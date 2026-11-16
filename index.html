@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KFC • Finger Lickin' Good</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- ========== HEADER / NAV ========== -->
+<header>
+  <div class="logo">
+    <span class="kfc-red">KFC</span>
+  </div>
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#menu">Menu</a>
+    <a href="#deals">Deals</a>
+    <a href="#about">About</a>
+    <a href="#contact">Contact</a>
+    <div class="cart-icon" id="cartIcon">
+      🛒 <span id="cartCount">0</span>
+    </div>
+  </nav>
+</header>
+
+<!-- ========== HERO ========== -->
+<section class="hero" id="home">
+  <div class="hero-content">
+    <h1>Finger Lickin' Good</h1>
+    <p>Craving that crispy, juicy chicken? You’re in the right place.</p>
+    <button class="order-btn" onclick="scrollToMenu()">Order Now</button>
+    <div class="hero-offer">🔥 Limited: 20% OFF on Family Buckets</div>
+  </div>
+  <div class="hero-banner">
+    <img src="kfc.PNG (2).png" alt="Big crispy chicken bucket">
+  </div>
+</section>
+
+<!-- ========== MENU ========== -->
+<section class="menu-section" id="menu">
+  <h2>Our Menu</h2>
+  <div class="menu-grid" id="menuGrid">
+    <!-- Items will be injected via JS -->
+  </div>
+</section>
+
+<!-- ========== DEALS ========== -->
+<section class="deals-section" id="deals">
+  <h2>Deals & Offers</h2>
+  <div class="deals-grid">
+    <div class="deal-card">
+      <h3>Family Feast</h3>
+      <p>8 pcs chicken, 4 fries, 1 large drink</p>
+      <span class="deal-price">$29.99</span>
+      <button class="deal-btn" onclick="addDealToCart('Family Feast', 29.99)">Add Deal</button>
+    </div>
+    <div class="deal-card">
+      <h3>Student Combo</h3>
+      <p>Zinger burger + fries + drink</p>
+      <span class="deal-price">$8.99</span>
+      <button class="deal-btn" onclick="addDealToCart('Student Combo', 8.99)">Add Deal</button>
+    </div>
+    <div class="deal-card">
+      <h3>Discount Combo</h3>
+      <p>2 Zingers + 2 drinks + wings</p>
+      <span class="deal-price">$18.49</span>
+      <button class="deal-btn" onclick="addDealToCart('Discount Combo', 18.49)">Add Deal</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== CART / CHECKOUT ========== -->
+<section class="cart-section" id="cartSection">
+  <h2>Your Cart</h2>
+  <div id="cartItems" class="cart-items">
+    <!-- cart items will be injected -->
+  </div>
+  <div class="cart-total">
+    <strong>Total: $<span id="cartTotal">0.00</span></strong>
+  </div>
+  <button class="checkout-btn" onclick="checkout()">Proceed to Checkout</button>
+</section>
+
+<!-- ========== ABOUT & CONTACT ========== -->
+<section class="about-contact" id="about">
+  <div class="about">
+    <h2>About KFC</h2>
+    <p>Since 1930, Colonel Sanders' secret blend of 11 herbs and spices has made KFC the world's favourite chicken restaurant. We're committed to quality, community, and that unmistakable crispy crunch.</p>
+    <p><strong>Restaurant Information:</strong> 123 Chicken Lane, Flavor Town, USA</p>
+  </div>
+  <div class="contact" id="contact">
+    <h2>Contact & Feedback</h2>
+    <p>📍 Location: 123 Chicken Lane, Flavor Town</p>
+    <p>📞 Phone: (555) 123-4567</p>
+    <p>✉️ Email: hello@kfcclone.com</p>
+    <div class="feedback">
+      <input type="text" placeholder="Your feedback..." id="feedbackInput">
+      <button onclick="submitFeedback()">Send</button>
+    </div>
+  </div>
+</section>
+
+<!-- ========== FOOTER ========== -->
+<footer>
+  <p>© 2025 KFC Clone — Finger Lickin' Good. All rights reserved.</p>
+</footer>
+
+<script>
+  // ---------- DATA ----------
+  const menuItems = [
+    { id: 1, name: "Zinger Burger", price: 5.99, img: "burger.png" },
+    { id: 2, name: "Chicken Bucket", price: 14.99, img: "chicken.png" },
+    { id: 3, name: "Fries", price: 2.49, img: "fries.png" },
+    { id: 4, name: "Hot Wings", price: 7.99, img: "cocacola.png" },
+    { id: 5, name: "Drinks", price: 1.99, img: "chickenspicy.png" }
+  ];
+
+  let cart = []; // { name, price, quantity }
+
+  // ---------- RENDER MENU ----------
+  const menuGrid = document.getElementById('menuGrid');
+  menuItems.forEach(item => {
+    const card = document.createElement('div');
+    card.className = 'menu-card';
+    card.innerHTML = `
+      <img src="${item.img}" alt="${item.name}">
+      <h3>${item.name}</h3>
+      <p>$${item.price.toFixed(2)}</p>
+      <button class="add-to-cart" onclick="addToCart('${item.name}', ${item.price})">Add to Cart</button>
+    `;
+    menuGrid.appendChild(card);
+  });
+
+  // ---------- ADD TO CART (menu item) ----------
+  function addToCart(name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({ name, price, quantity: 1 });
+    }
+    updateCartUI();
+  }
+
+  // ---------- ADD DEAL TO CART ----------
+  function addDealToCart(name, price) {
+    const existing = cart.find(i => i.name === name);
+    if (existing) {
+      existing.quantity += 1;
+    } else {
+      cart.push({ name, price, quantity: 1 });
+    }
+    updateCartUI();
+  }
+
+  // ---------- UPDATE CART UI ----------
+  function updateCartUI() {
+    const cartItemsDiv = document.getElementById('cartItems');
+    const cartTotalSpan = document.getElementById('cartTotal');
+    const cartCountSpan = document.getElementById('cartCount');
+
+    cartItemsDiv.innerHTML = '';
+    let total = 0;
+    let count = 0;
+
+    cart.forEach((item, index) => {
+      total += item.price * item.quantity;
+      count += item.quantity;
+
+      const div = document.createElement('div');
+      div.className = 'cart-item';
+      div.innerHTML = `
+        <div class="cart-item-info">
+          <span>${item.name}</span>
+          <span>$${item.price.toFixed(2)}</span>
+        </div>
+        <div class="cart-item-controls">
+          <button onclick="changeQuantity(${index}, -1)">−</button>
+          <span>${item.quantity}</span>
+          <button onclick="changeQuantity(${index}, 1)">+</button>
+          <span class="item-subtotal">$${(item.price * item.quantity).toFixed(2)}</span>
+          <button class="remove-btn" onclick="removeItem(${index})">✕</button>
+        </div>
+      `;
+      cartItemsDiv.appendChild(div);
+    });
+
+    cartTotalSpan.textContent = total.toFixed(2);
+    cartCountSpan.textContent = count;
+
+    // If cart empty, show message
+    if (cart.length === 0) {
+      cartItemsDiv.innerHTML = '<p class="empty-cart">Your cart is empty. Add some finger lickin\' good items!</p>';
+    }
+  }
+
+  // ---------- CHANGE QUANTITY ----------
+  function changeQuantity(index, delta) {
+    if (cart[index]) {
+      cart[index].quantity += delta;
+      if (cart[index].quantity <= 0) {
+        cart.splice(index, 1);
+      }
+      updateCartUI();
+    }
+  }
+
+  // ---------- REMOVE ITEM ----------
+  function removeItem(index) {
+    cart.splice(index, 1);
+    updateCartUI();
+  }
+
+  // ---------- CHECKOUT ----------
+  function checkout() {
+    if (cart.length === 0) {
+      alert('Your cart is empty! Add some delicious KFC items first.');
+      return;
+    }
+    let total = cart.reduce((sum, i) => sum + i.price * i.quantity, 0);
+    alert(`✅ Order placed successfully!\nTotal: $${total.toFixed(2)}\nThank you for choosing KFC!`);
+    cart = [];
+    updateCartUI();
+  }
+
+  // ---------- SCROLL TO MENU ----------
+  function scrollToMenu() {
+    document.getElementById('menu').scrollIntoView({ behavior: 'smooth' });
+  }
+
+  // ---------- FEEDBACK ----------
+  function submitFeedback() {
+    const input = document.getElementById('feedbackInput');
+    if (input.value.trim()) {
+      alert('Thank you for your feedback, ' + input.value.trim());
+      input.value = '';
+    } else {
+      alert('Please enter your feedback before sending.');
+    }
+  }
+
+  // ---------- CART ICON CLICK (scroll to cart) ----------
+  document.getElementById('cartIcon').addEventListener('click', () => {
+    document.getElementById('cartSection').scrollIntoView({ behavior: 'smooth' });
+  });
+
+  // Initialize cart UI
+  updateCartUI();
+</script>
+</body>
+</html>
